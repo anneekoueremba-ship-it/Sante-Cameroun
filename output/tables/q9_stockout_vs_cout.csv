@@ -1,0 +1,3 @@
+is_stockout,cout_moyen,n,statut
+FALSE,17.38,8206,Medicament disponible
+TRUE,17.43,1798,Rupture de stock

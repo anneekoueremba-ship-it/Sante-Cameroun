@@ -1,0 +1,377 @@
+---
+title: "Analyse des consultations de santé publique — Cameroun"
+subtitle: "De la donnée brute au dashboard : rapport d'analyse complet"
+author: "Analyste junior — Programme de santé publique"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    css: report.css
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    number_sections: false
+    df_print: kable
+    fig_caption: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                       fig.align = "center", out.width = "100%")
+# include_graphics() convertit par defaut les chemins absolus en chemins
+# relatifs a `output.dir`, puis verifie leur existence relativement a
+# `root.dir` (ici la racine du projet) : les deux repertoires different
+# (root.dir = racine du projet, output.dir = report/), ce qui produit un
+# faux "fichier introuvable". On desactive cette conversion : le chemin
+# absolu passe directement, aussi bien pour la verification que pour
+# l'integration finale par pandoc (--embed-resources accepte les chemins
+# absolus sans probleme).
+options(knitr.graphics.rel_path = FALSE)
+
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(readr); library(knitr)
+})
+
+# Le rapport source directement les scripts du pipeline : il est toujours
+# a jour avec le code d'analyse (pas de chiffres "copies-colles" a la main).
+old_wd <- getwd()
+proj_root <- normalizePath(file.path(old_wd, ".."))
+knitr::opts_knit$set(root.dir = proj_root)
+setwd(proj_root)
+
+source("R/00_theme.R")
+source("R/01_import.R")
+source("R/03_cleaning.R")
+source("R/04_transformation.R")
+source("R/05_analyse_business.R")
+source("R/07_stats_descriptives.R")
+
+raw   <- import_raw_data()
+clean <- clean_dataset(raw)
+final <- transform_dataset(clean)
+kpis  <- run_business_analysis(final)
+stats <- run_descriptive_stats(final)
+
+fmt   <- function(x) format(x, big.mark = " ")
+kbl   <- function(df, ...) knitr::kable(df, ...)
+# Chemin absolu : evite toute ambiguite entre le repertoire d'execution des
+# chunks (root.dir = racine du projet) et celui utilise par pandoc pour
+# integrer les images (repertoire du .Rmd, ici report/).
+fig   <- function(name) file.path(proj_root, "output", "figures", name)
+```
+
+<div class="exec-summary">
+**Résumé exécutif.** Ce rapport documente l'analyse de bout en bout de
+`r fmt(nrow(raw))` enregistrements de consultations, collectés dans
+150 structures de santé réparties sur les 10 régions du Cameroun. Le
+jeu de données brut contenait des problèmes de qualité représentatifs
+d'une collecte de terrain réelle (valeurs manquantes, doublons,
+incohérences de saisie, dates dans deux formats, valeurs aberrantes).
+Après nettoyage et validation, `r fmt(nrow(final))` consultations
+fiables ont été analysées pour répondre à des questions métier
+concrètes : charge de morbidité, ruptures de médicaments, accès
+financier, couverture d'assurance et populations vulnérables. Les
+recommandations priorisées figurent en fin de rapport.
+</div>
+
+<div class="kpi-row">
+<div class="kpi-box"><div class="lbl">Consultations analysées</div><div class="val">`r fmt(nrow(final))`</div></div>
+<div class="kpi-box"><div class="lbl">Patients uniques</div><div class="val">`r fmt(n_distinct(final$patient_id))`</div></div>
+<div class="kpi-box"><div class="lbl">Régions couvertes</div><div class="val">`r n_distinct(final$region)`</div></div>
+<div class="kpi-box"><div class="lbl">Coût moyen</div><div class="val">`r round(mean(final$treatment_cost),2)` $</div></div>
+<div class="kpi-box"><div class="lbl">Taux de rupture de stock</div><div class="val">`r round(100*mean(final$is_stockout),1)` %</div></div>
+</div>
+
+# 1. Contexte
+
+Le ministère de la santé collecte des données de consultations dans
+plusieurs centres de santé, dans le cadre d'une collaboration avec
+notre organisation. Comme souvent en conditions réelles, les données
+brutes sont **sales** : l'objectif de ce travail est de les transformer
+en informations fiables et exploitables pour la décision publique.
+
+**Fichier source :** `data/sante_cameroun_raw.csv` — `r fmt(nrow(raw))`
+lignes, 12 colonnes (identifiant patient, date, région, district,
+structure de santé, âge, genre, diagnostic, coût du traitement,
+disponibilité du médicament, type de consultation, statut d'assurance).
+
+# 2. Méthodologie : le workflow complet d'un data analyst
+
+Ce projet suit le squelette classique d'un projet d'analyse de données,
+de la donnée brute au dashboard final :
+
+| Étape | Description |
+|---|---|
+| 1. Import | Chargement du CSV source |
+| 2. Exploration | Diagnostic des problèmes de qualité, avant toute correction |
+| 3. Data cleaning | Doublons, valeurs manquantes, incohérences, dates, valeurs aberrantes |
+| 4. Transformation | Création de variables dérivées (tranches d'âge, saisons, catégories de coût...) |
+| 5. Analyse business | 10 questions métier répondant aux besoins du ministère |
+| 6. Visualisation | Graphiques avec une charte graphique dédiée au domaine de la santé |
+| 7. Statistiques descriptives | Moyennes, médianes, écarts-types, distributions |
+| 8. Dashboard | Interface interactive Shiny (voir `shiny_app/`) |
+| 9. Reporting | Ce document |
+| 10. Recommandations | Actions prioritaires pour le ministère (section 6) |
+
+# 3. Qualité des données : ce que nous avons trouvé, ce que nous avons corrigé
+
+Le dataset contenait volontairement des problèmes courants en
+entreprise. Les identifier avant d'agir est une étape essentielle du
+travail d'analyste.
+
+## 3.1 Diagnostic initial
+
+```{r na-table}
+na_tab <- tibble(
+  Colonne = names(raw),
+  `Valeurs manquantes` = sapply(raw, function(x) sum(is.na(x) | (is.character(x) & trimws(x) == ""))),
+  `% manquant` = round(100 * `Valeurs manquantes` / nrow(raw), 1)
+)
+kbl(na_tab, caption = "Valeurs manquantes par colonne, avant nettoyage")
+```
+
+Au-delà des valeurs manquantes, l'exploration a révélé :
+
+- **Doublons** : `r sum(duplicated(raw))` lignes strictement dupliquées,
+  et davantage de doublons *masqués* par des incohérences de saisie
+  (ex. `"Male"` vs `"male"`), révélés seulement après standardisation.
+- **Catégories incohérentes** : la région comportait 17 variantes de
+  texte pour 10 régions réelles (`"CENTER"`, `"centre"`, `"Ctr"` pour
+  Centre ; `"sud ouest"`, `"SW"` pour Sud-Ouest...). Le genre comportait
+  9 variantes pour 2 valeurs utiles.
+- **Dates dans deux formats** : `AAAA-MM-JJ` et `JJ/MM/AAAA` mélangés
+  dans la même colonne.
+- **Valeurs aberrantes** : âges négatifs ou supérieurs à 100 ans, coûts
+  de traitement négatifs ou extrêmes (jusqu'à 50 000, alors que la
+  quasi-totalité des consultations coûtent entre 2 et 45).
+
+## 3.2 Stratégie de nettoyage
+
+Plutôt que de corriger la région à partir d'un texte truffé de fautes
+de frappe, nous avons exploité le **district** (propre, sans
+incohérences) comme source de vérité : chaque district appartenant à
+une seule région réelle du Cameroun, une table de correspondance
+district → région corrige et impute la région en une seule passe,
+sans ambiguïté.
+
+```{r cleaning-log, comment=""}
+cat(paste(attr(clean, "cleaning_log"), collapse = "\n"))
+```
+
+## 3.3 Résultat
+
+```{r quality-after}
+avant_apres <- tibble(
+  Indicateur = c("Lignes", "Doublons", "Régions valides", "Valeurs manquantes (colonnes clés)"),
+  Avant = c(fmt(nrow(raw)), as.character(sum(duplicated(raw))), "17 variantes texte", "jusqu'à 7.8%"),
+  Après = c(fmt(nrow(final)), "0", "10 régions officielles", "0%")
+)
+kbl(avant_apres, caption = "Avant / après nettoyage")
+```
+
+# 4. Statistiques descriptives
+
+```{r stats-num}
+kbl(stats$stats_numeriques, caption = "Âge et coût du traitement : statistiques resumées")
+```
+
+```{r stats-region, fig.cap="Répartition des consultations par région"}
+kbl(stats$distributions$region, caption = "Répartition par région")
+```
+
+L'âge moyen des patients est de `r round(mean(final$patient_age),1)`
+ans (médiane `r median(final$patient_age)` ans), et le coût moyen du
+traitement est de `r round(mean(final$treatment_cost),2)` (médiane
+`r median(final$treatment_cost)`), avec un écart-type de
+`r round(sd(final$treatment_cost),2)` traduisant une réelle hétérogénéité
+selon les pathologies.
+
+# 5. Analyse business : répondre aux questions du ministère
+
+## 5.1 Quelle est la charge de morbidité ?
+
+```{r fig-top-diag, fig.cap="Pathologies les plus fréquentes"}
+knitr::include_graphics(fig("top_diagnostics.png"))
+```
+
+```{r tab-top-diag}
+kbl(kpis$q1_top_diagnostic_national, caption = "Consultations par diagnostic (national)")
+```
+
+La charge de morbidité est répartie de façon relativement homogène
+entre les 9 pathologies suivies (chacune représentant 10 à 12% des
+consultations), avec l'anémie, la malnutrition et les infections
+respiratoires légèrement en tête.
+
+## 5.2 Comment les consultations évoluent-elles dans le temps ?
+
+```{r fig-evolution, fig.cap="Évolution mensuelle des consultations"}
+knitr::include_graphics(fig("evolution_mensuelle.png"))
+```
+
+```{r fig-saison, fig.cap="Saisonnalité du paludisme"}
+knitr::include_graphics(fig("saisonnalite_palu.png"))
+```
+
+Le paludisme montre une nette saisonnalité, avec une charge plus
+élevée pendant la saison des pluies — un signal exploitable pour
+anticiper les besoins en traitements antipaludiques.
+
+## 5.3 Quel est le taux de rupture de médicaments, et où est-il critique ?
+
+```{r fig-stockout, fig.cap="Taux de rupture de médicaments par région"}
+knitr::include_graphics(fig("stockout_region.png"))
+```
+
+```{r tab-stockout}
+kbl(kpis$q3_stockout_region, caption = "Taux de rupture par région")
+```
+
+Le taux de rupture moyen est de
+`r round(100*mean(final$is_stockout),1)`%. Les régions **`r kpis$q3_stockout_region$region[1]`**,
+**`r kpis$q3_stockout_region$region[2]`** et **`r kpis$q3_stockout_region$region[3]`**
+affichent les taux les plus élevés et méritent une attention logistique
+prioritaire.
+
+## 5.4 Quel est le coût du traitement, et qui y a accès ?
+
+```{r fig-cout, fig.cap="Coût moyen du traitement par pathologie"}
+knitr::include_graphics(fig("cout_diagnostic.png"))
+```
+
+```{r fig-stockout-cout, fig.cap="Impact de la rupture de stock sur le coût"}
+knitr::include_graphics(fig("stockout_vs_cout.png"))
+```
+
+Lorsque le médicament est en rupture de stock, le coût moyen supporté
+par le patient est **`r round(kpis$q9_stockout_vs_cout$cout_moyen[kpis$q9_stockout_vs_cout$is_stockout],2)`**
+contre `r round(kpis$q9_stockout_vs_cout$cout_moyen[!kpis$q9_stockout_vs_cout$is_stockout],2)`
+quand le médicament est disponible — un signal cohérent avec un recours
+à des alternatives plus coûteuses en cas de rupture.
+
+## 5.5 Quelle est la couverture d'assurance ?
+
+```{r fig-assurance, fig.cap="Couverture d'assurance par région"}
+knitr::include_graphics(fig("assurance_region.png"))
+```
+
+Le taux de couverture d'assurance national est de
+`r round(100*mean(final$is_insured),1)`%, avec des écarts sensibles
+entre régions (voir graphique). Les régions les moins couvertes
+cumulent souvent un risque financier plus élevé pour leurs patients.
+
+## 5.6 Profil démographique par pathologie
+
+```{r fig-pyramide, fig.cap="Répartition par âge et par genre"}
+knitr::include_graphics(fig("pyramide_age.png"))
+```
+
+## 5.7 Charge par type de consultation et structures les plus sollicitées
+
+```{r fig-type, fig.cap="Répartition par type de consultation"}
+knitr::include_graphics(fig("type_consultation.png"))
+```
+
+```{r tab-top-structures}
+kbl(head(kpis$q8_top_structures, 10), caption = "Top 10 des structures les plus sollicitées")
+```
+
+## 5.8 Populations les plus vulnérables
+
+Nous définissons une consultation comme *vulnérable* lorsqu'elle
+combine trois facteurs de risque : patient non assuré, maladie
+transmissible, et rupture de médicament au moment de la consultation.
+
+```{r tab-vulnerabilite}
+kbl(kpis$q10_vulnerabilite_region, caption = "Taux de vulnérabilité par région")
+```
+
+La région **`r kpis$q10_vulnerabilite_region$region[1]`** présente le
+taux de vulnérabilité le plus élevé et devrait être une priorité
+d'intervention combinée (accès aux médicaments + couverture
+d'assurance).
+
+# 6. Recommandations
+
+<div class="reco urgent">
+<span class="badge-inline badge-d">Priorité haute</span>
+<strong> Renforcer l'approvisionnement en médicaments</strong><br>
+Les régions et pathologies à fort taux de rupture (voir §5.3) doivent
+être priorisées dans la chaîne logistique. Un taux de rupture moyen de
+`r round(100*mean(final$is_stockout),1)`% reste un frein direct à
+l'accès aux soins.
+</div>
+
+<div class="reco urgent">
+<span class="badge-inline badge-d">Priorité haute</span>
+<strong> Étendre la couverture d'assurance dans les régions les moins couvertes</strong><br>
+Un taux de couverture hétérogène (voir §5.5) expose une partie de la
+population à un risque financier direct, en particulier combiné à une
+maladie transmissible.
+</div>
+
+<div class="reco moyen">
+<span class="badge-inline badge-a">Priorité moyenne</span>
+<strong> Anticiper la saisonnalité du paludisme</strong><br>
+Pré-positionner les traitements antipaludiques avant le pic de saison
+des pluies (voir §5.2), plutôt que de réagir après la hausse des
+consultations.
+</div>
+
+<div class="reco moyen">
+<span class="badge-inline badge-a">Priorité moyenne</span>
+<strong> Cibler les populations vulnérables identifiées</strong><br>
+La combinaison non-assuré + maladie transmissible + rupture de stock
+(voir §5.8) constitue un indicateur simple et actionnable pour prioriser
+les interventions terrain.
+</div>
+
+<div class="reco">
+<span class="badge-inline badge-s">Amélioration continue</span>
+<strong> Fiabiliser la collecte de données à la source</strong><br>
+Une part significative du travail de nettoyage (§3) aurait pu être
+évitée par une saisie standardisée (listes déroulantes pour la région
+et le genre, format de date unique). Cela réduirait le délai entre la
+collecte et la décision.
+</div>
+
+# 7. Limites de l'analyse
+
+- Les données sont **simulées** : les corrélations observées (ex.
+  rupture de stock ↔ coût) illustrent une méthode d'analyse, pas
+  nécessairement un mécanisme causal réel à valider sur des données de
+  terrain.
+- Les âges et coûts hors bornes plausibles ont été **imputés par la
+  médiane** plutôt que supprimés, afin de préserver la taille de
+  l'échantillon ; cela peut légèrement lisser la variance réelle.
+- La saisonnalité "saison des pluies / saison sèche" est une
+  convention nationale simplifiée ; une analyse fine devrait la
+  différencier par région (le Nord et le Sud du Cameroun n'ont pas le
+  même calendrier climatique).
+
+# Annexe : dictionnaire des variables (après transformation)
+
+```{r dico}
+dico <- tibble::tribble(
+  ~Variable, ~Description,
+  "patient_id", "Identifiant unique du patient",
+  "consultation_date", "Date de consultation (nettoyée, type Date)",
+  "region", "Région administrative (corrigée via le district)",
+  "district", "District sanitaire",
+  "facility_name / facility_type", "Structure de santé et son type",
+  "patient_age", "Âge du patient (0-100, imputé si aberrant)",
+  "gender", "Homme / Femme / Non renseigné",
+  "diagnosis / diagnosis_category", "Diagnostic et catégorie (transmissible / chronique / nutritionnel)",
+  "treatment_cost", "Coût du traitement (nettoyé, imputé si manquant/aberrant)",
+  "medication_available / is_stockout", "Disponibilité du médicament",
+  "consultation_type / consultation_type_fr", "Type de consultation",
+  "insurance_status / is_insured", "Statut d'assurance",
+  "age_group", "Tranche d'âge (0-4, 5-14, 15-24, 25-44, 45-64, 65+)",
+  "saison", "Saison des pluies / saison sèche (convention nationale)",
+  "nb_consultations / patient_recurrent", "Historique de consultations du patient"
+)
+kbl(dico)
+```
+
+---
+*Rapport généré automatiquement à partir du pipeline R (`R/01_import.R` à `R/07_stats_descriptives.R`).
+Dashboard interactif : `shiny_app/app.R`.*

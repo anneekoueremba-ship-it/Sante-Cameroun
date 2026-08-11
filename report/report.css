@@ -1,0 +1,48 @@
+/* Charte graphique "sante" appliquee au rapport R Markdown */
+:root {
+  --p: #0E7C86; --pd: #0A5C64; --pl: #E4F3F3;
+  --s: #2CA58D; --a: #F2A541; --d: #D64550;
+  --dark: #1F2A37; --gray: #6B7A85; --grayl: #E7ECEE; --bg: #F5F8F9;
+}
+body {
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  color: var(--dark);
+  background-color: var(--bg);
+  line-height: 1.65;
+}
+.main-container { max-width: 1100px; }
+h1.title { color: var(--pd); font-weight: 700; }
+h1, h2, h3 { color: var(--pd); font-weight: 700; }
+h1 { border-bottom: 3px solid var(--p); padding-bottom: 10px; margin-top: 2.2rem; }
+h2 { border-left: 5px solid var(--p); padding-left: 12px; margin-top: 2rem; }
+h3 { color: var(--dark); }
+.subtitle { color: var(--gray); font-weight: 400; }
+a { color: var(--p); }
+table { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(31,42,55,0.06); }
+thead { background-color: var(--pl); color: var(--pd); }
+.table-striped>tbody>tr:nth-of-type(odd) { background-color: #fbfdfd; }
+code { color: var(--pd); background-color: var(--pl); }
+pre { background-color: #fff; border: 1px solid var(--grayl); border-radius: 10px; }
+img { border-radius: 10px; box-shadow: 0 2px 10px rgba(31,42,55,0.08); }
+.exec-summary {
+  background: #fff; border-left: 5px solid var(--p); border-radius: 10px;
+  padding: 18px 22px; margin: 1.2rem 0; box-shadow: 0 2px 10px rgba(31,42,55,0.06);
+}
+.kpi-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 1.2rem 0; }
+.kpi-box {
+  flex: 1; min-width: 150px; background: #fff; border-radius: 12px;
+  padding: 14px 16px; box-shadow: 0 2px 10px rgba(31,42,55,0.06);
+  border-top: 4px solid var(--p);
+}
+.kpi-box .lbl { font-size: 0.72rem; text-transform: uppercase; color: var(--gray); font-weight: 600; letter-spacing: .4px; }
+.kpi-box .val { font-size: 1.6rem; font-weight: 700; color: var(--dark); }
+.reco { border-left: 5px solid var(--s); background: #fff; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(31,42,55,0.05); }
+.reco.urgent { border-left-color: var(--d); }
+.reco.moyen { border-left-color: var(--a); }
+.badge-inline { display:inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+.badge-p { background-color: var(--p); }
+.badge-d { background-color: var(--d); }
+.badge-a { background-color: var(--a); }
+.badge-s { background-color: var(--s); }
+.toc-content { max-width: 1100px; }
+#TOC { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 2px 10px rgba(31,42,55,0.06); }

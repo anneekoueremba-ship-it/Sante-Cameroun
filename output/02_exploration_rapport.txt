@@ -1,0 +1,38 @@
+==============================================================================
+RAPPORT D'EXPLORATION - Consultations sante publique (Cameroun)
+==============================================================================
+Dimensions : 10300 lignes x 12 colonnes
+
+--- Valeurs manquantes / vides par colonne ---
+  patient_id                  0 manquants (0.0%)
+  consultation_date           0 manquants (0.0%)
+  region                    518 manquants (5.0%)
+  district                    0 manquants (0.0%)
+  facility_name               0 manquants (0.0%)
+  patient_age                 0 manquants (0.0%)
+  gender                    512 manquants (5.0%)
+  diagnosis                 800 manquants (7.8%)
+  treatment_cost            516 manquants (5.0%)
+  medication_available        0 manquants (0.0%)
+  consultation_type           0 manquants (0.0%)
+  insurance_status          520 manquants (5.0%)
+
+--- Doublons ---
+  Lignes strictement dupliquees : 232
+  patient_id + date dupliques   : 289
+
+--- Categories incoherentes (avant nettoyage) ---
+  region (17 valeurs) : Adamaoua | CENTER | centre | Centre | Ctr | Est | Extrême-Nord | litoral | Littoral | LITTORAL | Nord | Nord-Ouest | Ouest | Sud | Sud-Ouest | sud ouest | SW
+  gender (8 valeurs) : F | female | Female | Feminin | M | male | Male | Masculin
+  medication_available (2 valeurs) : Available | Stockout
+  consultation_type (5 valeurs) : Emergency | Follow-up | Outpatient | Prenatal | Vaccination
+  insurance_status (2 valeurs) : Insured | Uninsured
+
+--- Valeurs numeriques suspectes ---
+  patient_age    : min=-5 max=222 (<0: 17, >100: 33)
+  treatment_cost : min=-100 max=50000 (<0: 16, NA: 516)
+
+--- Formats de date detectes ---
+  AAAA-MM-JJ : 10100 lignes
+  JJ/MM/AAAA : 200 lignes
+  Autre / non reconnu : 0 lignes

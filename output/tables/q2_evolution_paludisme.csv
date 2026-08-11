@@ -1,0 +1,13 @@
+month_num,month_label,saison,nb_consultations
+1,Janvier,Saison seche,84
+2,Fevrier,Saison seche,90
+3,Mars,Saison des pluies,86
+4,Avril,Saison des pluies,95
+5,Mai,Saison des pluies,80
+6,Juin,Saison des pluies,91
+7,Juillet,Saison des pluies,85
+8,Aout,Saison des pluies,76
+9,Septembre,Saison des pluies,99
+10,Octobre,Saison des pluies,78
+11,Novembre,Saison des pluies,101
+12,Decembre,Saison seche,88

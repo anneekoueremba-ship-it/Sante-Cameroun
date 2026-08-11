@@ -1,0 +1,13 @@
+colonne,n_manquants,pct_manquants
+patient_id,0,0
+consultation_date,0,0
+region,518,5.03
+district,0,0
+facility_name,0,0
+patient_age,0,0
+gender,512,4.97
+diagnosis,800,7.77
+treatment_cost,516,5.01
+medication_available,0,0
+consultation_type,0,0
+insurance_status,520,5.05

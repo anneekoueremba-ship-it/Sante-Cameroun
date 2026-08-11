@@ -1,0 +1,91 @@
+region,diagnosis,nb_consultations,part_region
+Adamaoua,Diarrhée,130,12.9
+Adamaoua,Anémie,127,12.6
+Adamaoua,Diabète,119,11.8
+Adamaoua,Malnutrition,110,10.9
+Adamaoua,Infection Respiratoire,109,10.8
+Adamaoua,Typhoïde,109,10.8
+Adamaoua,Hypertension,106,10.5
+Adamaoua,Tuberculose,102,10.1
+Adamaoua,Paludisme,99,9.8
+Centre,Typhoïde,128,13.6
+Centre,Anémie,110,11.7
+Centre,Diabète,108,11.5
+Centre,Malnutrition,108,11.5
+Centre,Diarrhée,107,11.4
+Centre,Hypertension,97,10.3
+Centre,Tuberculose,96,10.2
+Centre,Paludisme,95,10.1
+Centre,Infection Respiratoire,90,9.6
+Est,Paludisme,134,13.9
+Est,Infection Respiratoire,119,12.4
+Est,Hypertension,115,12
+Est,Typhoïde,112,11.7
+Est,Anémie,106,11
+Est,Malnutrition,104,10.8
+Est,Diabète,103,10.7
+Est,Tuberculose,88,9.2
+Est,Diarrhée,80,8.3
+Extrême-Nord,Diarrhée,127,12.8
+Extrême-Nord,Diabète,116,11.7
+Extrême-Nord,Paludisme,113,11.4
+Extrême-Nord,Infection Respiratoire,111,11.2
+Extrême-Nord,Tuberculose,111,11.2
+Extrême-Nord,Anémie,107,10.8
+Extrême-Nord,Malnutrition,104,10.5
+Extrême-Nord,Typhoïde,103,10.4
+Extrême-Nord,Hypertension,100,10.1
+Littoral,Typhoïde,118,12.3
+Littoral,Tuberculose,117,12.2
+Littoral,Anémie,111,11.6
+Littoral,Diabète,108,11.3
+Littoral,Hypertension,106,11.1
+Littoral,Malnutrition,106,11.1
+Littoral,Diarrhée,103,10.8
+Littoral,Infection Respiratoire,99,10.3
+Littoral,Paludisme,90,9.4
+Nord,Tuberculose,126,13.9
+Nord,Anémie,122,13.4
+Nord,Malnutrition,109,12
+Nord,Paludisme,101,11.1
+Nord,Infection Respiratoire,99,10.9
+Nord,Diarrhée,98,10.8
+Nord,Typhoïde,86,9.5
+Nord,Hypertension,85,9.4
+Nord,Diabète,83,9.1
+Nord-Ouest,Hypertension,121,13
+Nord-Ouest,Anémie,112,12
+Nord-Ouest,Infection Respiratoire,108,11.6
+Nord-Ouest,Paludisme,108,11.6
+Nord-Ouest,Diabète,101,10.8
+Nord-Ouest,Diarrhée,101,10.8
+Nord-Ouest,Malnutrition,94,10.1
+Nord-Ouest,Typhoïde,94,10.1
+Nord-Ouest,Tuberculose,92,9.9
+Ouest,Tuberculose,118,12.5
+Ouest,Malnutrition,115,12.2
+Ouest,Anémie,113,12
+Ouest,Infection Respiratoire,111,11.7
+Ouest,Paludisme,106,11.2
+Ouest,Diarrhée,99,10.5
+Ouest,Typhoïde,98,10.4
+Ouest,Hypertension,94,9.9
+Ouest,Diabète,91,9.6
+Sud,Malnutrition,131,13.8
+Sud,Paludisme,110,11.6
+Sud,Anémie,108,11.4
+Sud,Typhoïde,106,11.2
+Sud,Diabète,105,11.1
+Sud,Tuberculose,102,10.7
+Sud,Infection Respiratoire,101,10.6
+Sud,Diarrhée,98,10.3
+Sud,Hypertension,89,9.4
+Sud-Ouest,Infection Respiratoire,110,12.2
+Sud-Ouest,Malnutrition,106,11.7
+Sud-Ouest,Anémie,105,11.6
+Sud-Ouest,Hypertension,104,11.5
+Sud-Ouest,Diarrhée,99,11
+Sud-Ouest,Paludisme,97,10.7
+Sud-Ouest,Tuberculose,97,10.7
+Sud-Ouest,Typhoïde,94,10.4
+Sud-Ouest,Diabète,92,10.2

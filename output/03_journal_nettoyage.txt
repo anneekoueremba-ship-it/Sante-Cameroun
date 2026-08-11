@@ -1,0 +1,10 @@
+Depart : 10300 lignes
+Doublons stricts supprimes : 232 (restant : 10068 lignes)
+Dates non interpretables : 0
+Region : 503 valeurs manquantes + 0 incoherentes -> realignees sur le district (source fiable a 100%)
+Genre standardise (Homme/Femme) ; manquants : 501 -> 'Non renseigne'
+Diagnostic manquant : 568 -> 'Non renseigne'
+Age : 50 valeurs hors [0,100] -> imputees par la mediane (30 ans)
+Cout traitement : valeurs negatives -> NA, 34 outliers extremes (> 61.9) -> NA, 554 valeurs manquantes imputees (mediane par diagnostic)
+Statut assurance manquant : 503 -> 'Non renseigne'
+Doublons masques par des incoherences de saisie, reveles apres standardisation : 64 (restant : 10004 lignes)

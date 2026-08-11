@@ -1,0 +1,223 @@
+/* ==============================================================================
+   custom.css - Dashboard "Sante Cameroun"
+   Charte graphique domaine sante : bleu-teal medical, vert clinique, ambre/corail
+   pour les alertes. Look clean, moderne, professionnel.
+   ============================================================================== */
+
+:root {
+  --sante-primary: #0E7C86;
+  --sante-primary-dark: #0A5C64;
+  --sante-primary-light: #E4F3F3;
+  --sante-secondary: #2CA58D;
+  --sante-accent: #F2A541;
+  --sante-danger: #D64550;
+  --sante-info: #4C93B0;
+  --sante-dark: #1F2A37;
+  --sante-gray: #6B7A85;
+  --sante-gray-light: #E7ECEE;
+  --sante-bg: #F5F8F9;
+}
+
+body, .navbar, .card, .btn, table {
+  font-family: "Poppins", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--sante-bg);
+  color: var(--sante-dark);
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  box-shadow: 0 2px 10px rgba(14, 124, 134, 0.15);
+}
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.navbar-brand svg { margin-right: 8px; vertical-align: -3px; }
+
+/* ---------- Sidebar (filtres) ---------- */
+.bslib-sidebar-layout > .sidebar {
+  background-color: #ffffff;
+  border-right: 1px solid var(--sante-gray-light);
+}
+.sidebar-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--sante-primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-label {
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--sante-gray);
+  margin-top: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  border: 1px solid var(--sante-gray-light);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(31, 42, 55, 0.05);
+  transition: box-shadow 0.15s ease;
+}
+.card:hover {
+  box-shadow: 0 6px 18px rgba(31, 42, 55, 0.09);
+}
+.card-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--sante-gray-light);
+  font-weight: 700;
+  color: var(--sante-dark);
+  border-radius: 14px 14px 0 0 !important;
+}
+
+/* ---------- KPI cards (composant maison, plus fiable qu'un value_box a
+   cette taille compacte : layout explicite, pas de watermark qui chevauche
+   le texte, pas de clipping vertical) ---------- */
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid var(--sante-gray-light);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 10px rgba(31, 42, 55, 0.06);
+}
+.kpi-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+.kpi-text { min-width: 0; }
+.kpi-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--sante-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--sante-dark);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.kpi-subtitle {
+  font-size: 0.72rem;
+  color: var(--sante-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-primary   .kpi-icon { background: var(--sante-primary-light); color: var(--sante-primary-dark); }
+.kpi-secondary .kpi-icon { background: #E3F4EF; color: var(--sante-secondary); }
+.kpi-info      .kpi-icon { background: #E8F1F5; color: var(--sante-info); }
+.kpi-warning   .kpi-icon { background: #FDF1E0; color: #B9791F; }
+.kpi-danger    .kpi-icon { background: #FBE7E9; color: var(--sante-danger); }
+
+/* ---------- Section titles ---------- */
+.section-title {
+  font-weight: 700;
+  color: var(--sante-primary-dark);
+  border-left: 5px solid var(--sante-primary);
+  padding-left: 12px;
+  margin: 1.2rem 0 1rem 0;
+}
+.section-subtitle {
+  color: var(--sante-gray);
+  font-size: 0.9rem;
+  margin-top: -0.6rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Badges taux/statuts ---------- */
+.badge-sante-ok { background-color: var(--sante-secondary) !important; }
+.badge-sante-warn { background-color: var(--sante-accent) !important; }
+.badge-sante-danger { background-color: var(--sante-danger) !important; }
+
+/* ---------- DataTables ---------- */
+table.dataTable thead th {
+  background-color: var(--sante-primary-light);
+  color: var(--sante-primary-dark);
+  font-weight: 700;
+  border-bottom: 2px solid var(--sante-primary) !important;
+}
+table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd {
+  background-color: #fbfdfd;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--sante-bg); }
+::-webkit-scrollbar-thumb { background: #c3d6d8; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sante-primary); }
+
+/* ---------- Boutons ---------- */
+.btn-primary {
+  background-color: var(--sante-primary);
+  border-color: var(--sante-primary);
+}
+.btn-primary:hover {
+  background-color: var(--sante-primary-dark);
+  border-color: var(--sante-primary-dark);
+}
+.btn-outline-secondary {
+  color: var(--sante-gray);
+  border-color: var(--sante-gray-light);
+}
+
+/* ---------- Page d'accueil / apropos ---------- */
+.workflow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--sante-gray-light);
+}
+.workflow-step:last-child { border-bottom: none; }
+.workflow-num {
+  flex-shrink: 0;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background-color: var(--sante-primary-light);
+  color: var(--sante-primary-dark);
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+}
+.reco-card {
+  border-left: 5px solid var(--sante-secondary);
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(31,42,55,0.05);
+}
+.reco-card.urgent { border-left-color: var(--sante-danger); }
+.reco-card.moyen { border-left-color: var(--sante-accent); }
+
+footer.app-footer {
+  text-align: center;
+  color: var(--sante-gray);
+  font-size: 0.8rem;
+  padding: 18px 0 8px 0;
+}
